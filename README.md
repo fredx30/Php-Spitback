@@ -28,4 +28,12 @@ The certificate is read at startup, so restart the pod after adding or renewing 
 
 ## Debugging
 
-Setup for debugging with xdebug. Mark a debug point in idea and start listening for debug points.
+Xdebug is installed but off by default. To debug, turn it on when starting the container:
+
+`docker run --rm --publish 80:80/tcp --env XDEBUG_MODE=develop,debug php-spitback:latest`
+
+In a PhpStorm Docker run configuration, add `XDEBUG_MODE=develop,debug` as an environment variable.
+Then mark a debug point in idea and start listening for debug points. Xdebug connects to port 9003
+on `host.docker.internal` for every request.
+
+Only turn it on locally: whoever answers that connection can run code in the container.
