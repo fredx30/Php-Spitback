@@ -2,19 +2,26 @@
 // The path as the client sent it: still percent-encoded, without the query string.
 $path = htmlspecialchars(explode("?", $_SERVER["REQUEST_URI"], 2)[0]);
 
+// The client controls much of this, so escape it. Only & and <, which is enough between tags and
+// keeps the => of print_r readable for curl.
+function dump(array $values): string
+{
+    return str_replace(["&", "<"], ["&amp;", "&lt;"], print_r($values, true));
+}
+
 if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
     ?>
     <pre id="Path">
         <?= $path . PHP_EOL ?>
     </pre>
     <pre id="Get">
-        <?php print_r($_GET) ?>
+        <?= dump($_GET) ?>
     </pre>
     <pre id="Post">
-        <?php print_r($_POST) ?>
+        <?= dump($_POST) ?>
     </pre>
     <pre id="Request">
-        <?php print_r($_REQUEST) ?>
+        <?= dump($_REQUEST) ?>
     </pre>
     <?php
     return;
@@ -109,7 +116,7 @@ if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
             </h2>
             <div id="collapseGET" class="accordion-collapse collapse show" aria-labelledby="headingOne">
                 <div class="accordion-body">
-                    <pre><?php print_r($_GET) ?></pre>
+                    <pre><?= dump($_GET) ?></pre>
                 </div>
             </div>
         </div>
@@ -122,7 +129,7 @@ if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
             </h2>
             <div id="collapsePOST" class="accordion-collapse collapse show" aria-labelledby="headingTwo">
                 <div class="accordion-body">
-                    <pre><?php print_r($_POST) ?></pre>
+                    <pre><?= dump($_POST) ?></pre>
                 </div>
             </div>
         </div>
@@ -135,7 +142,7 @@ if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
             </h2>
             <div id="collapseReq" class="accordion-collapse collapse show" aria-labelledby="headingReq">
                 <div class="accordion-body">
-                    <pre><?= print_r($_REQUEST) ?></pre>
+                    <pre><?= dump($_REQUEST) ?></pre>
                 </div>
             </div>
         </div>
@@ -148,7 +155,7 @@ if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
             </h2>
             <div id="collapseEnv" class="accordion-collapse collapse" aria-labelledby="headingENV">
                 <div class="accordion-body">
-                    <pre><?php print_r($_ENV) ?></pre>
+                    <pre><?= dump($_ENV) ?></pre>
                 </div>
             </div>
         </div>
@@ -161,7 +168,7 @@ if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
             </h2>
             <div id="collapseServ" class="accordion-collapse collapse" aria-labelledby="headingServ">
                 <div class="accordion-body">
-                    <pre><?php print_r($_SERVER) ?></pre>
+                    <pre><?= dump($_SERVER) ?></pre>
                 </div>
             </div>
         </div>
