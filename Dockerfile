@@ -18,7 +18,8 @@ RUN echo "xdebug.start_with_request=yes" >> /usr/local/etc/php/conf.d/docker-php
 # mod_status would otherwise keep /server-status for itself.
 RUN a2dismod -f status
 COPY apache-site.conf /etc/apache2/sites-available/000-default.conf
-RUN a2enmod ssl
+# apache-site.conf opens 443 itself, so that HTTPS can be switched off.
+RUN a2enmod ssl && echo 'Listen 80' > /etc/apache2/ports.conf
 COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/php-spitback-entrypoint
 COPY ./ /var/www/html/
 

@@ -12,7 +12,9 @@ Build image with
 
 Run image with `docker run --rm --publish 80:80/tcp --publish 443:443/tcp php-spitback:latest`
 
-## HTTPS certificate
+## HTTPS
+
+HTTPS is on by default. Set the environment variable `HTTPS_ENABLED=false` to serve HTTP only.
 
 Without a certificate, the container generates a self-signed one each time it starts.
 To use your own, mount a directory with `tls.crt` (including any intermediates) and `tls.key`
