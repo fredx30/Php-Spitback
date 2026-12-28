@@ -1,6 +1,12 @@
 <?php
+// The path as the client sent it: still percent-encoded, without the query string.
+$path = htmlspecialchars(explode("?", $_SERVER["REQUEST_URI"], 2)[0]);
+
 if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
     ?>
+    <pre id="Path">
+        <?= $path . PHP_EOL ?>
+    </pre>
     <pre id="Get">
         <?php print_r($_GET) ?>
     </pre>
@@ -92,6 +98,7 @@ if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
 <body>
 <div class="container">
     <h1 class="display-4">PHP Spit-back</h1>
+    <p class="lead text-break">Requested path: <span id="path" class="font-monospace"><?= $path ?></span></p>
     <div class="accordion" id="accordionPhpSpitBack">
         <div class="accordion-item">
             <h2 class="accordion-header" id="headingOne">
