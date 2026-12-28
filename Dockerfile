@@ -15,6 +15,9 @@ RUN echo "xdebug.client_port=9003" >> /usr/local/etc/php/conf.d/docker-php-ext-x
 RUN echo "xdebug.client_host=host.docker.internal" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini;
 RUN echo "xdebug.start_with_request=yes" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini;
 
+# mod_status would otherwise keep /server-status for itself.
+RUN a2dismod -f status
+COPY apache-site.conf /etc/apache2/sites-available/000-default.conf
 COPY ./ /var/www/html/
 
 EXPOSE 80
