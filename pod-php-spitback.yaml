@@ -26,7 +26,10 @@ spec:
       image: ghcr.io/fredx30/php-spitback:edge
       imagePullPolicy: Always
       env:
-        # "false" serves HTTP only, even if a certificate is mounted.
+        # "false" closes port 80.
+        - name: HTTP_ENABLED
+          value: "true"
+        # "false" closes port 443, even if a certificate is mounted.
         - name: HTTPS_ENABLED
           value: "true"
       ports:
