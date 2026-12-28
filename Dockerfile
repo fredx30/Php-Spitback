@@ -18,8 +18,15 @@ RUN echo "xdebug.start_with_request=yes" >> /usr/local/etc/php/conf.d/docker-php
 # mod_status would otherwise keep /server-status for itself.
 RUN a2dismod -f status
 COPY apache-site.conf /etc/apache2/sites-available/000-default.conf
+RUN a2enmod ssl
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/php-spitback-entrypoint
 COPY ./ /var/www/html/
 
+ENTRYPOINT ["php-spitback-entrypoint"]
+# Setting ENTRYPOINT clears the base image's CMD.
+CMD ["apache2-foreground"]
+
 EXPOSE 80
+EXPOSE 443
 EXPOSE 9003
 

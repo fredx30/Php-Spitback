@@ -10,10 +10,12 @@ spec:
     # www-data in the image
     runAsUser: 33
     runAsGroup: 33
+    # Lets that user read the TLS key below.
+    fsGroup: 33
     seccompProfile:
       type: RuntimeDefault
     sysctls:
-      # Lets Apache listen on port 80 without root or NET_BIND_SERVICE.
+      # Lets Apache listen on ports 80 and 443 without root or NET_BIND_SERVICE.
       - name: net.ipv4.ip_unprivileged_port_start
         value: "80"
   # The page prints its environment, so keep cluster details and credentials out of it.
@@ -25,6 +27,7 @@ spec:
       imagePullPolicy: Always
       ports:
         - containerPort: 80
+        - containerPort: 443
       securityContext:
         allowPrivilegeEscalation: false
         privileged: false
@@ -45,6 +48,9 @@ spec:
           mountPath: /run/lock/apache2
         - name: tmp
           mountPath: /tmp
+        - name: tls
+          mountPath: /etc/apache2/tls
+          readOnly: true
   volumes:
     - name: apache-run
       emptyDir:
@@ -56,3 +62,9 @@ spec:
     - name: tmp
       emptyDir:
         sizeLimit: 64Mi
+    # Create this kubernetes.io/tls Secret to replace the generated self-signed certificate.
+    - name: tls
+      secret:
+        secretName: php-spitback-tls
+        optional: true
+        defaultMode: 0440

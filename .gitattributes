@@ -1,0 +1,2 @@
+# Runs inside Linux; CRLF from a Windows checkout would break the shebang.
+*.sh text eol=lf
