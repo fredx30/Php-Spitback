@@ -21,10 +21,73 @@ if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 
     <title>PHP Spit-back</title>
+    <script>
+        // Follow the theme of the browser or system, also when it changes while the page is open.
+        const darkTheme = window.matchMedia("(prefers-color-scheme: dark)");
+        const applyTheme = () => document.documentElement.dataset.bsTheme = darkTheme.matches ? "dark" : "light";
+        applyTheme();
+        darkTheme.addEventListener("change", applyTheme);
+    </script>
+    <style>
+        /* Contrast targets in both themes: 7:1 for text (WCAG AAA), 3:1 for borders and focus outlines. */
+        :root {
+            --bs-border-color: #6c757d;
+        }
+
+        [data-bs-theme="dark"] {
+            --bs-border-color: #8b949e;
+        }
+
+        .accordion-button:focus-visible {
+            outline: 3px solid var(--bs-emphasis-color);
+            outline-offset: -3px;
+            box-shadow: none;
+        }
+
+        .phpinfo {
+            overflow-x: auto;
+        }
+
+        .phpinfo table {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .phpinfo td, .phpinfo th {
+            border: 1px solid var(--bs-border-color);
+            padding: .25rem .5rem;
+            font-size: .875rem;
+            vertical-align: baseline;
+            overflow-wrap: anywhere;
+        }
+
+        .phpinfo .e, .phpinfo .h {
+            background-color: var(--bs-secondary-bg);
+            font-weight: bold;
+        }
+
+        .phpinfo .e {
+            width: 30%;
+        }
+
+        .phpinfo img {
+            float: right;
+        }
+
+        .phpinfo a {
+            color: inherit;
+        }
+
+        /* phpinfo() hard-codes some colours inline, which are unreadable in one theme or the other. */
+        .phpinfo [style*="color"] {
+            color: inherit !important;
+            background-color: transparent !important;
+        }
+    </style>
 </head>
 <body>
 <div class="container">
@@ -37,10 +100,10 @@ if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
                     $_GET
                 </button>
             </h2>
-        </div>
-        <div id="collapseGET" class="accordion-collapse collapse show" aria-labelledby="headingOne">
-            <div class="accordion-body">
-                <pre><?php print_r($_GET) ?></pre>
+            <div id="collapseGET" class="accordion-collapse collapse show" aria-labelledby="headingOne">
+                <div class="accordion-body">
+                    <pre><?php print_r($_GET) ?></pre>
+                </div>
             </div>
         </div>
         <div class="accordion-item">
@@ -104,14 +167,20 @@ if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
             </h2>
             <div id="collapsePhpInfo" class="accordion-collapse collapse" aria-labelledby="headingPhpInfo">
                 <div class="accordion-body">
-                    <pre><?php phpinfo() ?></pre>
+                    <?php
+                    // phpinfo() prints a whole HTML document, and its stylesheet would restyle this page. Keep only the body.
+                    ob_start();
+                    phpinfo();
+                    $info = preg_replace('~^.*<body>|</body>.*$~s', '', ob_get_clean());
+                    ?>
+                    <div class="phpinfo"><?= $info ?></div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
         crossorigin="anonymous"></script>
 </body>
 </html>
