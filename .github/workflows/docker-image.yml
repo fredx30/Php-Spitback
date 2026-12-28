@@ -12,6 +12,9 @@ on:
     tags: [ 'v*.*.*' ]
   pull_request:
     branches: [ master ]
+  # Rebuild weekly, so that the image gets PHP and Debian security updates without a push.
+  schedule:
+    - cron: '23 4 * * 1'
 
 env:
   # Use docker.io for Docker Hub if empty
@@ -57,8 +60,9 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ github.repository }}
+          # A scheduled rebuild only moves edge; the sha tag stays on the image built from the push.
           tags: |
-            type=sha,format=long
+            type=sha,format=long,enable=${{ github.event_name != 'schedule' }}
             type=edge,branch=${{ github.event.repository.default_branch }}
 
       # Build and push Docker image with Buildx (don't push on PR)

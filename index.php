@@ -9,7 +9,7 @@ function dump(array $values): string
     return str_replace(["&", "<"], ["&amp;", "&lt;"], print_r($values, true));
 }
 
-if (!str_contains($_SERVER["HTTP_USER_AGENT"], "Chrom")) {
+if (!str_contains($_SERVER["HTTP_USER_AGENT"] ?? "", "Chrom")) {
     ?>
     <pre id="Path">
         <?= $path . PHP_EOL ?>
