@@ -14,8 +14,54 @@ spec:
       labels:
         app: php-spitback
     spec:
+      securityContext:
+        runAsNonRoot: true
+        # www-data in the image
+        runAsUser: 33
+        runAsGroup: 33
+        seccompProfile:
+          type: RuntimeDefault
+        sysctls:
+          # Lets Apache listen on port 80 without root or NET_BIND_SERVICE.
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "80"
+      # The page prints its environment, so keep cluster details and credentials out of it.
+      automountServiceAccountToken: false
+      enableServiceLinks: false
       containers:
         - name: php-spitback
-          image: ghcr.io/fredx30/php-spitback:master
+          image: ghcr.io/fredx30/php-spitback:edge
+          imagePullPolicy: Always
           ports:
             - containerPort: 80
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: apache-run
+              mountPath: /run/apache2
+            - name: apache-lock
+              mountPath: /run/lock/apache2
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: apache-run
+          emptyDir:
+            sizeLimit: 1Mi
+        - name: apache-lock
+          emptyDir:
+            sizeLimit: 1Mi
+        # PHP keeps uploaded files here while it handles a request.
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
