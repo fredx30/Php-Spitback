@@ -1,7 +1,12 @@
 FROM php:8-apache
 
-RUN pecl install xdebug;
-RUN docker-php-ext-enable xdebug;
+# The PHP image has no pecl since 8.6; PIE replaces it and also enables the extension.
+# @alpha: no stable xdebug supports PHP 8.6 yet.
+RUN --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin/pie \
+    apt-get update \
+    && apt-get install -y --no-install-recommends unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && pie install 'xdebug/xdebug:*@alpha'
 RUN echo "error_reporting = E_ALL" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini;
 RUN echo "display_startup_errors = On" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini;
 RUN echo "display_errors = On" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini;
