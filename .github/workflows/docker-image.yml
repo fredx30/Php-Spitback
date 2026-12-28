@@ -60,9 +60,12 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ github.repository }}
-          # A scheduled rebuild only moves edge; the sha tag stays on the image built from the push.
+          # Do not also publish latest for a version tag.
+          flavor: latest=false
+          # Scheduled and version builds leave the sha tag on the image built from the push.
           tags: |
-            type=sha,format=long,enable=${{ github.event_name != 'schedule' }}
+            type=semver,pattern={{version}}
+            type=sha,format=long,enable=${{ github.event_name != 'schedule' && github.ref_type != 'tag' }}
             type=edge,branch=${{ github.event.repository.default_branch }}
 
       # Build and push Docker image with Buildx (don't push on PR)
